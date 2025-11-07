@@ -6,15 +6,34 @@ import {
   SimpleClaudeAgentSDKClient,
   type SessionSDKOptions,
 } from "@claude-agent-kit/server";
+import { createSdkMcpServer } from "@anthropic-ai/claude-agent-sdk";
+import { allTools } from "./tools";
 import {
   handlePingEndpoint
 } from "./endpoints";
 
 const sdkClient = new SimpleClaudeAgentSDKClient();
 
+// Create MCP server with custom tools
+const mcpServer = createSdkMcpServer({
+  name: "custom-tools-server",
+  version: "1.0.0",
+  tools: allTools
+});
+
 const defaultOptions: SessionSDKOptions = {
   cwd: path.join(process.cwd(), "agent"),
   thinkingLevel: "default_on",
+  allowedTools: [
+    "queryAvailableTable",
+    "queryTableSchema",
+    "getDims",
+    "queryInSQL",
+    "executeFunction"
+  ],
+  mcpServers: {
+    "custom-tools": mcpServer
+  }
 };
 
 try {
